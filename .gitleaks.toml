@@ -1,0 +1,10 @@
+# gitleaks configuration: default rules plus a narrow allowlist for known test fixtures.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures that look like secrets but are not"
+# Unit-test session secret in internal/api/api_test.go (not used anywhere outside tests).
+regexes = ['''0123456789abcdef0123456789abcdef''']
+paths = ['''internal/api/.*_test\.go''']
+condition = "AND"

@@ -1,0 +1,26 @@
+# Standalone compose file: the app only, for an existing Postgres server (DATABASE_URL) and the real
+# heat pump ESP (ESP_URL); there is no db and no fake. Do not combine it with compose.yaml.
+#   docker compose -f compose.app.yaml -p aquarea-control up -d --build
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Must equal BASE_PATH (the UI build adds the trailing slash).
+        VITE_BASE_PATH: ${BASE_PATH:-/}
+    restart: unless-stopped
+    environment:
+      LISTEN_ADDR: ":8080"
+      BASE_PATH: ${BASE_PATH:-/}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      ESP_URL: ${ESP_URL:?set ESP_URL}
+      ESP_USER: ${ESP_USER:-aquarea}
+      ESP_PASSWORD: ${ESP_PASSWORD:-}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH:?set OWNER_PASSWORD_HASH}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      POLL_INTERVAL: ${POLL_INTERVAL:-1m}
+      TIMEZONE: ${TIMEZONE:-UTC}
+      PRICES_URL: ${PRICES_URL:-}
+    ports:
+      # Loopback only: nginx is the only way in.
+      - "127.0.0.1:${APP_PORT:-8080}:8080"

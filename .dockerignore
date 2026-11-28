@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+data/
+web/node_modules
+web/dist/*
+!web/dist/.gitkeep
+.superstack
+docs

@@ -1,0 +1,55 @@
+# Local/dev: `docker compose --profile dev up -d --build` (db, fake ESP and app).
+# Production: `docker compose up -d --build` (db and app), or compose.app.yaml with an existing Postgres.
+services:
+  app:
+    build:
+      context: .
+      args:
+        # The UI is built for this path; it must equal BASE_PATH (the build adds the trailing slash).
+        VITE_BASE_PATH: ${BASE_PATH:-/}
+    restart: unless-stopped
+    environment:
+      LISTEN_ADDR: ":8080"
+      BASE_PATH: ${BASE_PATH:-/}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      ESP_URL: ${ESP_URL:?set ESP_URL in .env}
+      ESP_USER: ${ESP_USER:-aquarea}
+      ESP_PASSWORD: ${ESP_PASSWORD:-}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH:?set OWNER_PASSWORD_HASH in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      POLL_INTERVAL: ${POLL_INTERVAL:-1m}
+      TIMEZONE: ${TIMEZONE:-UTC}
+      PRICES_URL: ${PRICES_URL:-}
+    ports:
+      # Loopback only: nginx is the only way in (see docs/security.md, step 3).
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17.12
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Fake Aquarea ESP for demos; only with `--profile dev`.
+  fake:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: cmd/fakeaquarea/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
