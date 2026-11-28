@@ -17,6 +17,24 @@ electricity price.
 - **Settings:** command timeouts, protection period, refresh interval, maintenance mode, price sources and
   fees.
 
+## Screenshots
+
+**Dashboard:** live readings, controls, and every enabled task (click one for its details).
+
+![Dashboard with the hot water tank, heat pump readings and controls, and the task list with one task's details open](docs/images/dashboard.png)
+
+**Tasks:** the price chart with each task's price threshold, and the task list in its merge order.
+
+![Tasks page: electricity price chart with a task's price threshold line, and four tasks with their start, do and stop rules](docs/images/tasks.png)
+
+**Task editor:** start conditions, actions, stop conditions or run time, and explicit stop values.
+
+![Task editor for a start/stop task: start conditions, actions, stop conditions, run time and stop values](docs/images/task-editor.png)
+
+**History and task report:** the desired state against the heat pump, and why each task is active or not.
+
+![History page: tank temperature chart, a task report with the desired-versus-actual table and each task's conditions, and recent commands](docs/images/history-report.png)
+
 Stack: Go, Postgres (goose migrations), React + TypeScript (Vite), Docker Compose. One container serves the
 API and the UI under a base path behind nginx.
 
